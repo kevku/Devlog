@@ -4,7 +4,7 @@ const Prompt = ({ prompt, onClick, onDelete }) => {
   return (
     <div className={styles.prompt} onClick={() => onClick(prompt.id)}>
       <h3 className={styles.promptTitle}>{prompt.title}</h3>
-      <p className={styles.promptDescription}>{prompt.description}</p>
+      <p className={styles.promptDescription}>{prompt.content}</p>
       <button
         className={styles.deleteButton}
         onClick={(e) => {
