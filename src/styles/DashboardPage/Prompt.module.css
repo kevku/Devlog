@@ -1,8 +1,10 @@
 /* Prompt.module.css */
 .prompt {
   position: relative;
-  width: 240px;
-  /* Typical YouTube thumbnail width */
+  width: 100%;
+  max-width: 400px;
+  /* Fills its grid track (min 250px via promptGrid's minmax), capped so a lone
+     card on a wide screen doesn't stretch to the full container width */
   height: 135px;
   /* Aspect ratio 16:9 */
   border: 1px solid #ccc;
