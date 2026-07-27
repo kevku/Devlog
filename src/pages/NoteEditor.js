@@ -142,6 +142,7 @@ const NoteEditor = () => {
             value={content}
             onChange={handleContentChange}
             placeholder="Write your note in markdown..."
+            rows={10}
           />
         )}
 

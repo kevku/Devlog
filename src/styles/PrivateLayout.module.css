@@ -5,6 +5,8 @@
 
 .mainContent {
   flex-grow: 1;
+  height: 100%;
+  overflow: hidden;
   transition: all 1s ease;
   /* Smooth transition for content */
   padding: 0 20px 20px 20px;

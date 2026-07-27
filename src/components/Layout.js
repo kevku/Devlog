@@ -4,7 +4,7 @@ import Header from './Header';
 
 const Layout = () => {
   return (
-    <div>
+    <div className="layout">
       <Header />
       <main>
         <Outlet /> {/* Render the matched child route */}

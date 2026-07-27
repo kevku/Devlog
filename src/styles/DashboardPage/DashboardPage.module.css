@@ -1,5 +1,13 @@
 /* Dashboard.module.css */
 
+/* Wraps the "New Prompt" button + promptGrid; gives promptGrid a definite
+   parent height to fill instead of guessing against the viewport. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 /* Flex container for prompts */
 .promptGrid {
   display: grid;
@@ -13,10 +21,10 @@
   /* Padding inside the container */
   background-color: #f9f9f9;
 
-  max-height: 85vh;
-  /* Adjust this value to the desired max height */
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  /* Enable vertical scrolling */
+  /* This is the one scroll owner for the note list */
   overflow-x: hidden;
   /* Prevent horizontal overflow */
 

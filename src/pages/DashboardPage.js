@@ -66,7 +66,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <div>
+    <div className={styles.page}>
       <button onClick={handleCreatePrompt}>New Prompt</button>
       <div className={logs.length === 0 ? styles.noPrompt : styles.promptGrid}>
         {logs.length === 0 ? (
