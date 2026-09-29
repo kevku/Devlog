@@ -1,101 +1,79 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase-config';
 import { AuthContext } from '../context/AuthProvider';
+import styles from '../styles/pages/Auth.module.css';
+import ui from '../components/ui/ui.module.css';
 
-const SetUsernamePage = () => {
+export default function SetUsernamePage() {
   const [username, setUsername] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [hasRow, setHasRow] = useState(false);
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
 
   useEffect(() => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
-
-    const checkUsername = async () => {
-      const { data, error } = await supabase
-        .from('users')
-        .select('username')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (!error && data && data.username) {
-        navigate('/dashboard');
-      }
-    };
-
-    checkUsername();
-  }, [user, navigate]);
-
-  const isUsernameTaken = async (username) => {
-    const { data, error } = await supabase
+    if (!user) return;
+    supabase
       .from('users')
-      .select('id')
-      .eq('username', username);
-
-    if (error) {
-      console.error('Error checking username:', error);
-      return false;
-    }
-    return data.length > 0;
-  };
+      .select('username')
+      .eq('id', user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        setHasRow(Boolean(data));
+        if (data?.username) navigate('/dashboard', { replace: true });
+      });
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-
-    if (!/^[a-zA-Z0-9]+$/.test(username)) {
-      setError('Username can only contain alphanumeric characters.');
+    const next = username.trim();
+    if (!/^[a-zA-Z0-9]+$/.test(next)) {
+      setError('Usernames are letters and numbers only.');
       return;
     }
-
-    setLoading(true);
-    const taken = await isUsernameTaken(username);
-    if (taken) {
-      setError('Username is already taken. Please choose another one.');
-      setLoading(false);
+    setBusy(true);
+    const { data: taken, error: checkError } = await supabase.from('users').select('id').eq('username', next);
+    if (checkError) {
+      setBusy(false);
+      setError(checkError.message);
       return;
     }
-
-    try {
-      const { error } = await supabase
-        .from('users')
-        .upsert({ id: user.id, username }, { onConflict: 'id' });
-
-      if (error) throw error;
-      navigate('/dashboard');
-    } catch (error) {
-      setError('Error setting username. Please try again.');
-      console.error('Error setting username:', error);
-    } finally {
-      setLoading(false);
+    if (taken.length) {
+      setBusy(false);
+      setError('That username is taken. Try another.');
+      return;
     }
+    const { error: saveError } = hasRow
+      ? await supabase.from('users').update({ username: next }).eq('id', user.id)
+      : await supabase
+          .from('users')
+          .insert({ id: user.id, username: next, email: user.email, is_admin: false, favorites: [], projects: [], trash: [] });
+    setBusy(false);
+    if (saveError) setError(saveError.message);
+    else navigate('/dashboard', { replace: true });
   };
 
   return (
-    <div>
-      <h1>Set Your Username</h1>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
+    <div className={`public-layout ${styles.wrap}`}>
+      <div className={styles.card}>
         <div>
-          <label>Username:</label>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
+          <h1 className={styles.title}>Pick a username</h1>
+          <p className={styles.sub}>It shows in the sidebar. Letters and numbers only.</p>
         </div>
-        <button type="submit" disabled={loading}>
-          {loading ? 'Setting...' : 'Set Username'}
-        </button>
-      </form>
+        {error && <div className={styles.error}>{error}</div>}
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={ui.field}>
+            <label className={ui.label} htmlFor="set-username">Username</label>
+            <input id="set-username" className={ui.input} value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
+          </div>
+          <button type="submit" className={`${ui.btn} ${ui.btnPrimary} ${styles.full}`} disabled={busy}>
+            {busy ? 'Saving…' : 'Continue'}
+          </button>
+        </form>
+      </div>
     </div>
   );
-};
-
-export default SetUsernamePage;
+}

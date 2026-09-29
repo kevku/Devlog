@@ -1,0 +1,32 @@
+.shell {
+  height: 100%;
+  display: flex;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bannerClose {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: inherit;
+}
+.bannerClose:hover { background: rgba(0, 0, 0, 0.06); }

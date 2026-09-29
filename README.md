@@ -1,3 +1,29 @@
+# Devlog
+
+A developer's journal: logs (prompts, notes, decisions) filed under colour-coded
+projects, tagged, pinned to Favorites, and soft-deleted to Trash.
+
+## Setup
+
+1. `npm install`
+2. Copy your Supabase URL and anon key into `.env` as `REACT_APP_SUPABASE_URL`
+   and `REACT_APP_SUPABASE_ANON_KEY`.
+3. Apply the schema in [`supabase/migrations/`](supabase/migrations/) (paste into
+   the Supabase SQL editor, or `supabase db push`). See
+   [`supabase/README.md`](supabase/README.md).
+4. `npm start`
+
+## Layout
+
+- `src/context/WorkspaceProvider.js` loads the signed-in user's logs, projects
+  and tags once and exposes every mutation. Pages read from it.
+- `src/components/shell/` is the signed-in shell: sidebar (collapsible rail),
+  toolbar (search ⌘K, filter, sort, primary action) and filter bar.
+- `src/pages/DashboardPage.js` renders the log grid for `/dashboard`,
+  `/projects/:id` and `/favorites` via a `mode` prop.
+
+---
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

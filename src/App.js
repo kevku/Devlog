@@ -1,68 +1,67 @@
-import logo from './logo.svg';
-import './App.css';
-
 import React, { useContext } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { Navigate, createBrowserRouter, RouterProvider } from 'react-router-dom';
+import './App.css';
 import AuthProvider, { AuthContext } from './context/AuthProvider';
-import { SidebarProvider } from './components/SideBarContext';
+import Layout from './components/Layout';
+import PrivateLayout from './components/shell/PrivateLayout';
+import PublicRoute from './components/PublicRoute';
+import PrivateRoute from './components/PrivateRoute';
 import HomePage from './pages/HomePage';
 import AuthCallback from './pages/AuthCallback';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import SetUsernamePage from './pages/SetUsernamePage';
 import DashboardPage from './pages/DashboardPage';
-import NoteEditor from './pages/NoteEditor';
-import BookmarkedPage from './pages/BookmarkedPage';
 import ProjectsPage from './pages/ProjectsPage';
 import TrashPage from './pages/TrashPage';
+import SettingsPage from './pages/SettingsPage';
+import NoteEditor from './pages/NoteEditor';
 import ErrorPage from './pages/ErrorPage';
-import PublicRoute from './components/PublicRoute';
-import PrivateRoute from './components/PrivateRoute';
-import Layout from './components/Layout';
-import PrivateLayout from './components/PrivateLayout';
 
-function AppContent() {
-  const { user, loading } = useContext(AuthContext);
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-  
-  const router = createBrowserRouter([
-    {
-      path: '/',
-      element: (
-        <SidebarProvider>
-          <Layout />
-        </SidebarProvider>
-      ),
-      children: [
-        { index: true, element: <HomePage /> },
-        { path: 'auth/callback', element: <AuthCallback /> },
-        { path: 'login', element: <PublicRoute user={user}><LoginPage /></PublicRoute> },
-        { path: 'register', element: <PublicRoute user={user}><RegisterPage /></PublicRoute> },
-        { path: 'set-username', element: <PrivateRoute user={user}><SetUsernamePage /></PrivateRoute> },
-        { path: 'dashboard', element: <PrivateRoute user={user}><PrivateLayout user={user}><DashboardPage /></PrivateLayout></PrivateRoute> },
-        { path: 'notes/:id', element: <PrivateRoute user={user}><PrivateLayout user={user}><NoteEditor /></PrivateLayout></PrivateRoute> },
-        { path: 'bookmarked', element: <PrivateRoute user={user}><PrivateLayout user={user}><BookmarkedPage /></PrivateLayout></PrivateRoute> },
-        { path: 'projects', element: <PrivateRoute user={user}><PrivateLayout user={user}><ProjectsPage /></PrivateLayout></PrivateRoute> },
-        { path: 'trash', element: <PrivateRoute user={user}><PrivateLayout user={user}><TrashPage /></PrivateLayout></PrivateRoute> },
-        { path: '*', element: <ErrorPage /> },
-      ],
-    },
-  ]);
-
-  return <RouterProvider router={router} />;
+/** Reads the signed-in user so PrivateLayout can load their profile. */
+function PrivateShell() {
+  const { user } = useContext(AuthContext);
+  return (
+    <PrivateRoute>
+      <PrivateLayout user={user} />
+    </PrivateRoute>
+  );
 }
 
-function App() {
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'auth/callback', element: <AuthCallback /> },
+      { path: 'login', element: <PublicRoute><LoginPage /></PublicRoute> },
+      { path: 'register', element: <PublicRoute><RegisterPage /></PublicRoute> },
+    ],
+  },
+  { path: '/set-username', element: <PrivateRoute><SetUsernamePage /></PrivateRoute> },
+  {
+    element: <PrivateShell />,
+    children: [
+      { path: 'dashboard', element: <DashboardPage mode="all" /> },
+      { path: 'projects', element: <ProjectsPage /> },
+      { path: 'projects/:id', element: <DashboardPage mode="project" /> },
+      { path: 'favorites', element: <DashboardPage mode="favorites" /> },
+      { path: 'bookmarked', element: <Navigate to="/favorites" replace /> },
+      { path: 'trash', element: <TrashPage /> },
+      { path: 'settings', element: <SettingsPage /> },
+      { path: 'notes/:id', element: <NoteEditor /> },
+    ],
+  },
+  { path: '*', element: <ErrorPage /> },
+]);
+
+export default function App() {
   return (
     <div className="App">
       <AuthProvider>
-        <AppContent />
+        <RouterProvider router={router} />
       </AuthProvider>
     </div>
   );
 }
-
-export default App;

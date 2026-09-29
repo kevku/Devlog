@@ -2,16 +2,14 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase-config';
 
-const AuthCallback = () => {
+export default function AuthCallback() {
   const navigate = useNavigate();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      navigate(session ? '/dashboard' : '/login');
+      navigate(session ? '/dashboard' : '/login', { replace: true });
     });
   }, [navigate]);
 
-  return <div>Signing you in...</div>;
-};
-
-export default AuthCallback;
+  return <div className="app-loading">Signing you in…</div>;
+}

@@ -1,38 +1,19 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { AuthContext } from '../context/AuthProvider';
-import { GiHamburgerMenu } from 'react-icons/gi';
-import { useSidebar } from './SideBarContext.js';
-
 import styles from '../styles/Header.module.css';
 
-const Header = () => {
-  const { user } = useContext(AuthContext);
-  const { toggleSidebar } = useSidebar();
-
+/** Header for the public pages only. Signed-in pages use the sidebar. */
+export default function Header() {
   return (
-    <header className={styles}>
-      {user ? (
-        <div>
-          <GiHamburgerMenu onClick={toggleSidebar} />
-        </div>
-      ) : (
-        <div>
-          <Link to="/">
-            <h2>Devlog</h2>
-          </Link>
-          <nav>
-            <Link to="/login">
-              <button>Login</button>
-            </Link>
-            <Link to="/register">
-              <button>Register</button>
-            </Link>
-          </nav>
-        </div>
-      )}
+    <header className={styles.header}>
+      <Link to="/" className={styles.brand}>
+        <span className={styles.mark}>D</span>
+        <span className={styles.wordmark}>Devlog</span>
+      </Link>
+      <nav className={styles.nav}>
+        <Link to="/login" className={styles.link}>Log in</Link>
+        <Link to="/register" className={`${styles.link} ${styles.linkPrimary}`}>Sign up</Link>
+      </nav>
     </header>
   );
-};
-
-export default Header;
+}

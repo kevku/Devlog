@@ -2,22 +2,25 @@
   height: 100%;
 }
 
-/* Wraps Header + main (see Layout.js). This is the div that actually needs to
-   split space between a fixed-height Header and a fills-the-rest main — .App
-   itself only has this single div as a child, so it just passes height down. */
-.layout {
+/* Public shell: header on top, page fills the rest */
+.public-layout {
   height: 100%;
   display: flex;
   flex-direction: column;
+  background: var(--chrome);
+  color: var(--chrome-text);
 }
 
-.layout main {
+.public-layout main {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
-.private-layout {
+.app-loading {
   height: 100%;
-  width: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--fs-md);
 }

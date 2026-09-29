@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
+import { AuthContext } from '../context/AuthProvider';
 
-const PublicRoute = ({ children, user }) => {
-  return user ? <Navigate to="/dashboard" /> : children;
-};
-
-export default PublicRoute;
+export default function PublicRoute({ children }) {
+  const { user } = useContext(AuthContext);
+  return user ? <Navigate to="/dashboard" replace /> : children;
+}

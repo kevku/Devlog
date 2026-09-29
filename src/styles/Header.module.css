@@ -1,14 +1,37 @@
-header div {
+.header {
+  flex: none;
+  height: var(--toolbar-h);
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--chrome-border);
 }
-
-header svg {
-  font-size: 40px;
-  margin: 10px 15px;
-  cursor: pointer;
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.mark {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--chrome-text);
+  color: var(--chrome);
+  font-weight: 700;
+  font-size: var(--fs-sm);
 }
-
-nav {
-  display: flex;
+.wordmark { font-weight: 600; }
+.nav { display: flex; gap: 6px; }
+.link {
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--chrome-muted);
 }
+.link:hover { color: var(--chrome-text); background: var(--chrome-hover); }
+.linkPrimary { background: var(--chrome-text); color: var(--chrome); }
+.linkPrimary:hover { background: #fff; color: var(--chrome); }

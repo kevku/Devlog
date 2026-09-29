@@ -1,39 +1,27 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useEffect, useState } from 'react';
 import { supabase } from '../supabase-config';
 
-export const AuthContext = createContext(null);
+export const AuthContext = createContext({ user: null, loading: true });
 
-const AuthProvider = ({ children }) => {
+export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check for an existing session on load
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
-
-    // Listen for future auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
-
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
     return () => subscription.unsubscribe();
   }, []);
 
-  if (loading) {
-    return <div>Loading...</div>; // Show a loading indicator while checking auth state
-  }
+  if (loading) return <div className="app-loading">Loading…</div>;
 
-  return (
-    <AuthContext.Provider value={{user, loading}}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export default AuthProvider;
+  return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
+}

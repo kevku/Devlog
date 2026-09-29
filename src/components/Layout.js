@@ -2,15 +2,14 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
 
-const Layout = () => {
+/** Public shell: dark header + page. */
+export default function Layout() {
   return (
-    <div className="layout">
+    <div className="public-layout">
       <Header />
       <main>
-        <Outlet /> {/* Render the matched child route */}
+        <Outlet />
       </main>
     </div>
   );
-};
-
-export default Layout;
+}
